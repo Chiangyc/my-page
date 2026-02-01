@@ -383,15 +383,10 @@
         <div class="logo" aria-hidden="true"></div>
         <div>
           <div class="brand">訂單小幫手</div>
-          <div class="row" style="margin-top:6px">
-            <div class="pill" id="statusPill">本機保存（localStorage）已啟用</div>
-            <div class="pill"><b>提示：</b>表格頁要先按「編輯」才能改</div>
-          </div>
         </div>
       </div>
 
       <div class="row">
-        <button class="btn ghost" id="btnA2HS">加到主畫面教學</button>
         <button class="btn" id="btnGoEntry">輸入頁</button>
         <button class="btn primary" id="btnGoTable">表格頁</button>
       </div>
@@ -504,9 +499,9 @@
         <h1 class="title">表格總覽</h1>
       </div>
       <div class="row">
-        <button class="btn" id="btnExportCsv">匯出 CSV（Excel 可開）</button>
-        <button class="btn" id="btnExportJson">匯出 JSON（備份）</button>
-        <button class="btn" id="btnImportJson">匯入 JSON（還原）</button>
+        <button class="btn" id="btnExportCsv">匯出 CSV</button>
+        <button class="btn" id="btnExportJson">匯出 JSON</button>
+        <button class="btn" id="btnImportJson">匯入 JSON</button>
         <button class="btn danger" id="btnResetAll">清空全部資料</button>
       </div>      
     </div>
@@ -520,18 +515,17 @@
       </div>
 
       <div>
-        <label>✅ 勾選列加總（用來算金額）</label>
+        <label>✅ 勾選列加總</label>
         <div class="totalsBar">
           <div class="sumBox">
-            <div class="k">勾選列的「萌粒價格」加總</div>
+            <div class="k">萌粒價格</div>
             <div class="v" id="sumMo">$0 <small id="sumMoCount"></small></div>
           </div>
           <div class="sumBox">
-            <div class="k">勾選列的「筆價格」加總</div>
+            <div class="k">筆價格</div>
             <div class="v" id="sumPen">$0 <small id="sumPenCount"></small></div>
           </div>
         </div>
-        <div class="hint">加總用的是「目前表格上的價格」，你編輯後儲存會立即更新。</div>
       </div>
     </div>
 
@@ -544,24 +538,6 @@
 <div id="toast" class="toast hidden"></div>
 
 <!-- Modal -->
-<div id="modalBackdrop" class="modalBackdrop hidden" role="dialog" aria-modal="true">
-  <div class="modal">
-    <div class="row space">
-      <h3>📱 加到主畫面（iOS Safari）</h3>
-      <button class="btn ghost" id="btnCloseModal">關閉</button>
-    </div>
-    <div class="hint" style="margin-top:10px;">
-      加到主畫面後用圖示開啟，會更像 App，也比較好找。
-    </div>
-    <ol>
-      <li>用 <b>Safari</b> 打開這頁（Chrome 等可能沒有「加入主畫面」）。</li>
-      <li>點底部 <b>分享</b>（方框＋向上箭頭）。</li>
-      <li>選 <b>加入主畫面</b>（Add to Home Screen）。</li>
-      <li>命名後點 <b>加入</b>。</li>
-      <li>回主畫面點圖示開啟即可。</li>
-    </ol>
-  </div>
-</div>
 
 <script>
 /** =========================
