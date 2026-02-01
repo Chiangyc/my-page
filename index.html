@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>訂單小幫手</title>
+  <style>
+    :root{
+      /* App-like light theme */
+      --bg: #f5f7fb;
+      --surface: rgba(255,255,255,.82);
+      --surface2: rgba(255,255,255,.95);
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15,23,42,.10);
+      --border2: rgba(15,23,42,.14);
+  
+      --primary: #2563eb;   /* blue */
+      --primary2:#60a5fa;
+      --ok:#16a34a;
+      --danger:#ef4444;
+      --warn:#f59e0b;
+  
+      --shadow: 0 12px 30px rgba(15,23,42,.10);
+      --shadow2: 0 18px 45px rgba(15,23,42,.14);
+      --radius: 18px;
+    }
+  
+    *{box-sizing:border-box}
+    html, body{height:100%}
+    body{
+      margin:0;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+      background:
+        radial-gradient(900px 520px at 20% 0%, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(760px 460px at 90% 10%, rgba(96,165,250,.10), transparent 55%),
+        linear-gradient(180deg, #ffffff, var(--bg));
+      min-height: 100vh;
+    }
+  
+    header{
+      position: sticky; top:0; z-index:10;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+  
+    .wrap{max-width: 1100px; margin:0 auto; padding: 14px 16px;}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .space{justify-content:space-between}
+  
+    /* Brand */
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight: 900;
+      letter-spacing: .2px;
+    }
+    .logo{
+      width: 36px; height: 36px; border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(37,99,235,.95), rgba(37,99,235,.18) 55%, transparent 60%),
+        radial-gradient(circle at 70% 65%, rgba(96,165,250,.9), rgba(96,165,250,.18) 55%, transparent 60%),
+        linear-gradient(180deg, #ffffff, #eef2ff);
+      border: 1px solid var(--border2);
+      box-shadow: 0 10px 22px rgba(15,23,42,.10);
+    }
+  
+    /* Pills */
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius: 999px;
+      background: rgba(37,99,235,.08);
+      border: 1px solid rgba(37,99,235,.15);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+    .pill b{color: var(--text)}
+  
+    /* Buttons */
+    .btn{
+      appearance:none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      user-select:none;
+      transition: transform .08s ease, filter .15s ease, box-shadow .15s ease, border-color .15s ease;
+      font-weight: 750;
+    }
+    .btn:hover{filter: brightness(1.02); border-color: var(--border2); box-shadow: var(--shadow2)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: rgba(37,99,235,.25);
+      background: linear-gradient(180deg, rgba(37,99,235,.95), rgba(37,99,235,.85));
+      color: #fff;
+      box-shadow: 0 16px 35px rgba(37,99,235,.18);
+    }
+    .btn.ok{
+      border-color: rgba(22,163,74,.25);
+      background: linear-gradient(180deg, rgba(22,163,74,.92), rgba(22,163,74,.82));
+      color:#fff;
+      box-shadow: 0 16px 35px rgba(22,163,74,.16);
+    }
+    .btn.danger{
+      border-color: rgba(239,68,68,.25);
+      background: linear-gradient(180deg, rgba(239,68,68,.92), rgba(239,68,68,.82));
+      color:#fff;
+      box-shadow: 0 16px 35px rgba(239,68,68,.16);
+    }
+    .btn.ghost{
+      background: rgba(15,23,42,.03);
+      box-shadow: none;
+    }
+  
+    /* Cards */
+    .card{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .cardHeader{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    }
+    .title{
+      font-size: 18px;
+      font-weight: 950;
+      margin: 0;
+    }
+    .subtitle, .hint{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .divider{
+      height:1px;
+      background: rgba(15,23,42,.10);
+      margin: 14px 0;
+    }
+  
+    /* Form layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns: 1fr;}
+    }
+  
+    label{
+      display:block;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 6px 2px;
+      font-weight: 700;
+    }
+  
+    input, select, textarea{
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(37,99,235,.35);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+    }
+    textarea{min-height: 98px; resize: vertical;}
+  
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+    .chip .dot{
+      width: 8px; height: 8px; border-radius: 999px;
+      background: rgba(37,99,235,.9);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+  
+    .hidden{display:none !important}
+  
+    /* Table (more app-like) */
+    .tableWrap{
+      overflow:auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      box-shadow: var(--shadow);
+    }
+    table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 1100px;
+    }
+    th, td{
+      border-bottom: 1px solid rgba(15,23,42,.07);
+      padding: 10px 10px;
+      text-align:left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th{
+      position: sticky; top:0;
+      background: rgba(255,255,255,.95);
+      color: #0f172a;
+      z-index:1;
+      white-space:nowrap;
+      font-weight: 900;
+    }
+    tr:hover td{background: rgba(37,99,235,.03)}
+    .nameCell{font-weight: 900; white-space:nowrap}
+    .mini{font-size: 12px; color: var(--muted);}
+  
+    .imgThumb{
+      width: 54px; height: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(15,23,42,.10);
+      object-fit: cover;
+      background: rgba(15,23,42,.03);
+      display:block;
+    }
+    .imgEmpty{
+      width: 54px; height: 54px;
+      border-radius: 14px;
+      border: 1px dashed rgba(15,23,42,.16);
+      background: rgba(15,23,42,.02);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color: rgba(100,116,139,.85);
+      font-size: 12px;
+      user-select:none;
+    }
+  
+    .actions{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .smallBtn{
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      color: var(--text);
+      cursor:pointer;
+      font-size: 12px;
+      font-weight: 800;
+      user-select:none;
+      box-shadow: 0 10px 20px rgba(15,23,42,.06);
+    }
+    .smallBtn:hover{border-color: var(--border2); filter: brightness(1.02)}
+    .smallBtn.ok{
+      border-color: rgba(22,163,74,.22);
+      background: rgba(22,163,74,.10);
+      color: #166534;
+    }
+    .smallBtn.danger{
+      border-color: rgba(239,68,68,.22);
+      background: rgba(239,68,68,.10);
+      color: #991b1b;
+    }
+    .smallBtn.ghost{
+      background: rgba(15,23,42,.03);
+      box-shadow: none;
+    }
+  
+    .cellInput{
+      width: 100%;
+      min-width: 140px;
+      background: rgba(255,255,255,.95);
+      border: 1px solid rgba(15,23,42,.12);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 10px;
+      outline:none;
+    }
+    .cellInput:focus{
+      border-color: rgba(37,99,235,.35);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+    }
+    .cellInput[disabled]{opacity: .70; cursor: default;}
+    .cellInput.small{min-width: 90px}
+    .cellText{min-width: 140px; line-height: 1.45; color: var(--text)}
+    .cellText.muted{color: rgba(100,116,139,.90)}
+  
+    .totalsBar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-top: 10px;
+    }
+    .sumBox{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      border-radius: 16px;
+      padding: 10px 12px;
+      min-width: 230px;
+      box-shadow: 0 12px 24px rgba(15,23,42,.06);
+    }
+    .sumBox .k{color: var(--muted); font-size: 12px; font-weight: 700}
+    .sumBox .v{font-size: 20px; font-weight: 950; margin-top: 2px}
+    .sumBox .v small{font-size: 12px; color: var(--muted); font-weight: 800}
+  
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow2);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: var(--text);
+      z-index: 99;
+      max-width: 92vw;
+      font-weight: 900;
+    }
+  
+    /* Modal (light) */
+    .modalBackdrop{
+      position: fixed; inset:0;
+      background: rgba(15,23,42,.35);
+      display:flex; align-items:center; justify-content:center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal{
+      width: min(720px, 96vw);
+      background: rgba(255,255,255,.95);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow2);
+      padding: 16px;
+    }
+    .modal h3{margin: 0}
+    .modal ol{margin: 10px 0 0 20px; color: var(--text)}
+    .modal li{margin: 8px 0; color: #334155}
+    /* 強制把深灰卡片改成亮色（覆蓋行內 style） */
+    #pageEntry .grid > .card,
+    #pageTable .card,
+    #tablesArea .card {
+      background: rgba(255,255,255,.92) !important;
+      border-color: rgba(15,23,42,.10) !important;
+      box-shadow: 0 12px 30px rgba(15,23,42,.10) !important;
+    }
+
+    /* 你在表格 render 裡的 block 也會吃到，但這行保險 */
+    #tablesArea .card * {
+      color: #0f172a;
+    }
+
+    /* label / hint 顏色加深一點更清楚 */
+    label { color: #475569 !important; }
+    .hint, .subtitle { color: #64748b !important; }
+
+    
+  </style>
+  
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="row space">
+      <div class="row">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="brand">訂單小幫手</div>
+          <div class="row" style="margin-top:6px">
+            <div class="pill" id="statusPill">本機保存（localStorage）已啟用</div>
+            <div class="pill"><b>提示：</b>表格頁要先按「編輯」才能改</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn ghost" id="btnA2HS">加到主畫面教學</button>
+        <button class="btn" id="btnGoEntry">輸入頁</button>
+        <button class="btn primary" id="btnGoTable">表格頁</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- iOS A2HS nudge -->
+  <div class="card hidden" id="a2hsNudge">
+    <div class="row space">
+      <div>
+        <div style="font-weight:900;">想要像 App 一樣使用？</div>
+        <div class="hint">你正在 iPhone Safari，建議「加入主畫面」後開啟，會更像 App、也更方便。</div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnA2HS2">看教學</button>
+        <button class="btn ghost" id="btnHideNudge">先不要</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE A -->
+  <section id="pageEntry" class="card">
+    <div class="cardHeader">
+      <div>
+        <h1 class="title">輸入訂單</h1>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnClearForm">清空表單</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid">
+      <div class="card" style="background: rgba(14,16,28,.62); border-color: rgba(104, 122, 170, .18); box-shadow:none;">
+        <label>1) 客人名字（必填）</label>
+        <select id="customerSelect"></select>
+        <div class="hint" style="margin-top:6px;">客人名單會記住；不在名單就用下方新增。</div>
+
+        <div class="divider"></div>
+
+        <label>新增新客人名字</label>
+        <div class="row" style="align-items:stretch;">
+          <input id="newCustomerName" placeholder="例如：江江" />
+          <button class="btn ok" id="btnAddCustomer" style="white-space:nowrap;">新增客人</button>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(14,16,28,.62); border-color: rgba(104, 122, 170, .18); box-shadow:none;">
+        <label>2) 要訂的萌粒（選填）</label>
+        <input id="moName" placeholder="例如：粉色小熊 / 任意輸入" />
+
+        <div class="row">
+          <div style="flex:1;">
+            <label>3) 萌粒數量（選填）</label>
+            <input id="moQty" type="number" inputmode="numeric" min="0" placeholder="例如：2" />
+          </div>
+          <div style="flex:1;">
+            <label>4) 萌粒價格（選填）</label>
+            <input id="moPrice" type="number" inputmode="decimal" min="0" step="1" placeholder="例如：120" />
+          </div>
+        </div>
+
+        <label>5) 配的筆的名字（選填）</label>
+        <input id="penName" placeholder="例如：奶茶色筆 / 任意輸入" />
+
+        <div class="row">
+          <div style="flex:1;">
+            <label>6) 筆的數量（選填）</label>
+            <input id="penQty" type="number" inputmode="numeric" min="0" placeholder="例如：1" />
+          </div>
+          <div style="flex:1;">
+            <label>7) 筆的價格（選填）</label>
+            <input id="penPrice" type="number" inputmode="decimal" min="0" step="1" placeholder="例如：80" />
+          </div>
+        </div>
+
+        <label>8) 備註（選填）</label>
+        <textarea id="note" placeholder="例如：先留、要特定顏色、客人說晚點再確認…"></textarea>
+
+        <div class="row">
+          <div style="flex:1;">
+            <label>9) 萌粒圖片（選填）</label>
+            <input id="moImg" type="file" accept="image/*" />
+            <img id="moPreview" class="imgThumb hidden" alt="萌粒預覽" style="margin-top:8px;" />
+          </div>
+          <div style="flex:1;">
+            <label>10) 筆圖片（選填）</label>
+            <input id="penImg" type="file" accept="image/*" />
+            <img id="penPreview" class="imgThumb hidden" alt="筆預覽" style="margin-top:8px;" />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row space">
+          <div class="hint">可只填客人名字就送出，其他之後到表格頁按「編輯」再補。</div>
+          <button class="btn primary" id="btnSubmitOrder">送出新增</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE B -->
+  <section id="pageTable" class="card hidden">
+    <div class="cardHeader">
+      <div>
+        <h1 class="title">表格總覽</h1>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnExportCsv">匯出 CSV（Excel 可開）</button>
+        <button class="btn" id="btnExportJson">匯出 JSON（備份）</button>
+        <button class="btn" id="btnImportJson">匯入 JSON（還原）</button>
+        <button class="btn danger" id="btnResetAll">清空全部資料</button>
+      </div>      
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid">
+      <div>
+        <label>📌 篩選顯示（下拉式選單）</label>
+        <select id="filterSelect"></select>
+      </div>
+
+      <div>
+        <label>✅ 勾選列加總（用來算金額）</label>
+        <div class="totalsBar">
+          <div class="sumBox">
+            <div class="k">勾選列的「萌粒價格」加總</div>
+            <div class="v" id="sumMo">$0 <small id="sumMoCount"></small></div>
+          </div>
+          <div class="sumBox">
+            <div class="k">勾選列的「筆價格」加總</div>
+            <div class="v" id="sumPen">$0 <small id="sumPenCount"></small></div>
+          </div>
+        </div>
+        <div class="hint">加總用的是「目前表格上的價格」，你編輯後儲存會立即更新。</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="tablesArea"></div>
+  </section>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- Modal -->
+<div id="modalBackdrop" class="modalBackdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="row space">
+      <h3>📱 加到主畫面（iOS Safari）</h3>
+      <button class="btn ghost" id="btnCloseModal">關閉</button>
+    </div>
+    <div class="hint" style="margin-top:10px;">
+      加到主畫面後用圖示開啟，會更像 App，也比較好找。
+    </div>
+    <ol>
+      <li>用 <b>Safari</b> 打開這頁（Chrome 等可能沒有「加入主畫面」）。</li>
+      <li>點底部 <b>分享</b>（方框＋向上箭頭）。</li>
+      <li>選 <b>加入主畫面</b>（Add to Home Screen）。</li>
+      <li>命名後點 <b>加入</b>。</li>
+      <li>回主畫面點圖示開啟即可。</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+/** =========================
+ *  Storage + State
+ *  ========================= */
+const STORAGE_KEY = "order_helper_v2";
+
+const defaultState = {
+  customers: ["江江"],
+  orders: []
+};
+
+let state = loadState();
+const editingIds = new Set(); // currently editing order ids (UI only)
+
+/** =========================
+ *  Utils
+ *  ========================= */
+function nowYMD() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function uid() {
+  return Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+}
+function money(n) {
+  const v = Number(n);
+  if (!isFinite(v) || v === 0) return "$0";
+  return "$" + v.toLocaleString("zh-Hant-TW");
+}
+function numOrZero(n) {
+  const v = Number(n);
+  return isFinite(v) ? v : 0;
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> el.classList.add("hidden"), 2200);
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("saveState failed", e);
+    toast("⚠️ 無法寫入本機保存（可能是無痕模式/容量不足）");
+  }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return clone(defaultState);
+    const obj = JSON.parse(raw);
+    if (!obj || !Array.isArray(obj.customers) || !Array.isArray(obj.orders)) return clone(defaultState);
+    if (!obj.customers.includes("江江")) obj.customers.unshift("江江");
+    // backward compat: ensure fields exist
+    obj.orders = obj.orders.map(o => ({
+      id: o.id || uid(),
+      customer: o.customer || "江江",
+      moName: o.moName ?? "",
+      moQty: o.moQty ?? "",
+      moPrice: o.moPrice ?? "",
+      penName: o.penName ?? "",
+      penQty: o.penQty ?? "",
+      penPrice: o.penPrice ?? "",
+      moImg: o.moImg ?? "",
+      penImg: o.penImg ?? "",
+      note: o.note ?? "",
+      done: !!o.done,
+      selected: !!o.selected,
+      createdAt: o.createdAt || new Date().toISOString()
+    }));
+    return obj;
+  } catch {
+    return clone(defaultState);
+  }
+}
+function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent); }
+function isSafari() {
+  const ua = navigator.userAgent;
+  return /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+}
+function isStandalone() {
+  return (window.navigator.standalone === true) || window.matchMedia("(display-mode: standalone)").matches;
+}
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/** =========================
+ *  Elements
+ *  ========================= */
+const pageEntry = document.getElementById("pageEntry");
+const pageTable = document.getElementById("pageTable");
+const statusPill = document.getElementById("statusPill");
+
+const customerSelect = document.getElementById("customerSelect");
+const newCustomerName = document.getElementById("newCustomerName");
+const btnAddCustomer = document.getElementById("btnAddCustomer");
+
+const moName = document.getElementById("moName");
+const moQty = document.getElementById("moQty");
+const moPrice = document.getElementById("moPrice");
+const penName = document.getElementById("penName");
+const penQty = document.getElementById("penQty");
+const penPrice = document.getElementById("penPrice");
+const note = document.getElementById("note");
+
+const moImg = document.getElementById("moImg");
+const penImg = document.getElementById("penImg");
+const moPreview = document.getElementById("moPreview");
+const penPreview = document.getElementById("penPreview");
+
+const btnSubmitOrder = document.getElementById("btnSubmitOrder");
+const btnClearForm = document.getElementById("btnClearForm");
+
+const btnGoEntry = document.getElementById("btnGoEntry");
+const btnGoTable = document.getElementById("btnGoTable");
+
+const filterSelect = document.getElementById("filterSelect");
+const tablesArea = document.getElementById("tablesArea");
+
+const sumMo = document.getElementById("sumMo");
+const sumPen = document.getElementById("sumPen");
+const sumMoCount = document.getElementById("sumMoCount");
+const sumPenCount = document.getElementById("sumPenCount");
+
+const btnExportCsv = document.getElementById("btnExportCsv");
+const btnResetAll = document.getElementById("btnResetAll");
+
+const a2hsNudge = document.getElementById("a2hsNudge");
+const btnA2HS = document.getElementById("btnA2HS");
+const btnA2HS2 = document.getElementById("btnA2HS2");
+const btnHideNudge = document.getElementById("btnHideNudge");
+const modalBackdrop = document.getElementById("modalBackdrop");
+const btnCloseModal = document.getElementById("btnCloseModal");
+const btnExportJson = document.getElementById("btnExportJson");
+const btnImportJson = document.getElementById("btnImportJson");
+
+
+/** =========================
+ *  UI: navigation
+ *  ========================= */
+function showEntry() {
+  pageEntry.classList.remove("hidden");
+  pageTable.classList.add("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function showTable() {
+  pageEntry.classList.add("hidden");
+  pageTable.classList.remove("hidden");
+  renderFilterOptions();
+  renderTables();
+  recalcSelectedTotals();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+btnGoEntry.addEventListener("click", showEntry);
+btnGoTable.addEventListener("click", showTable);
+
+/** =========================
+ *  Status pill
+ *  ========================= */
+function updateStatusPill() {
+  try {
+    localStorage.setItem("__t", "1");
+    localStorage.removeItem("__t");
+    statusPill.textContent = "本機保存（localStorage）已啟用";
+  } catch {
+    statusPill.textContent = "⚠️ 本機保存不可用（資料可能不會記住）";
+  }
+}
+
+/** =========================
+ *  Customers
+ *  ========================= */
+function refreshCustomerDropdown() {
+  customerSelect.innerHTML = "";
+  state.customers.forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    customerSelect.appendChild(opt);
+  });
+}
+
+btnAddCustomer.addEventListener("click", () => {
+  const name = newCustomerName.value.trim();
+  if (!name) return toast("請輸入客人名字");
+  if (state.customers.includes(name)) {
+    customerSelect.value = name;
+    newCustomerName.value = "";
+    return toast("客人已存在，已幫你選取");
+  }
+  state.customers.push(name);
+  saveState();
+  refreshCustomerDropdown();
+  customerSelect.value = name;
+  newCustomerName.value = "";
+  renderFilterOptions();
+  toast("已新增客人：" + name);
+});
+
+/** =========================
+ *  Images
+ *  ========================= */
+function fileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve("");
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+moImg.addEventListener("change", async () => {
+  const file = moImg.files?.[0];
+  const dataUrl = file ? await fileToDataURL(file) : "";
+  if (dataUrl) { moPreview.src = dataUrl; moPreview.classList.remove("hidden"); }
+  else { moPreview.classList.add("hidden"); }
+});
+penImg.addEventListener("change", async () => {
+  const file = penImg.files?.[0];
+  const dataUrl = file ? await fileToDataURL(file) : "";
+  if (dataUrl) { penPreview.src = dataUrl; penPreview.classList.remove("hidden"); }
+  else { penPreview.classList.add("hidden"); }
+});
+
+/** =========================
+ *  Entry form
+ *  ========================= */
+function clearForm() {
+  moName.value = "";
+  moQty.value = "";
+  moPrice.value = "";
+  penName.value = "";
+  penQty.value = "";
+  penPrice.value = "";
+  note.value = "";
+  moImg.value = "";
+  penImg.value = "";
+  moPreview.src = "";
+  penPreview.src = "";
+  moPreview.classList.add("hidden");
+  penPreview.classList.add("hidden");
+}
+
+btnClearForm.addEventListener("click", () => {
+  clearForm();
+  toast("已清空表單");
+});
+
+btnSubmitOrder.addEventListener("click", async () => {
+  const customer = customerSelect.value?.trim();
+  if (!customer) return toast("請選擇客人名字");
+
+  const order = {
+    id: uid(),
+    customer,
+    moName: moName.value.trim(),
+    moQty: moQty.value === "" ? "" : String(moQty.value),
+    moPrice: moPrice.value === "" ? "" : String(moPrice.value),
+    penName: penName.value.trim(),
+    penQty: penQty.value === "" ? "" : String(penQty.value),
+    penPrice: penPrice.value === "" ? "" : String(penPrice.value),
+    moImg: "",
+    penImg: "",
+    note: note.value.trim(),
+    done: false,
+    selected: false,
+    createdAt: new Date().toISOString()
+  };
+
+  const moFile = moImg.files?.[0];
+  const penFile = penImg.files?.[0];
+  if (moFile) order.moImg = await fileToDataURL(moFile);
+  if (penFile) order.penImg = await fileToDataURL(penFile);
+
+  state.orders.unshift(order);
+  saveState();
+
+  // ✅ 依你要求：送出後不跳轉，留在輸入頁，清空
+  clearForm();
+  toast("已新增訂單（已保存）");
+});
+
+/** =========================
+ *  Filter dropdown (Table page)
+ *  ========================= */
+function renderFilterOptions() {
+  // keep current selection if possible
+  const prev = filterSelect.value || "ALL";
+
+  filterSelect.innerHTML = "";
+  const optAll = document.createElement("option");
+  optAll.value = "ALL";
+  optAll.textContent = "全部客人（依客人分表）";
+  filterSelect.appendChild(optAll);
+
+  const optPending = document.createElement("option");
+  optPending.value = "PENDING";
+  optPending.textContent = "未完成總表（不分客人）";
+  filterSelect.appendChild(optPending);
+
+  const sep = document.createElement("option");
+  sep.disabled = true;
+  sep.textContent = "────────────";
+  filterSelect.appendChild(sep);
+
+  state.customers.forEach(c => {
+    const o = document.createElement("option");
+    o.value = "C:" + c;
+    o.textContent = "只看客人：" + c;
+    filterSelect.appendChild(o);
+  });
+
+  // restore selection if still exists
+  const exists = Array.from(filterSelect.options).some(o => o.value === prev);
+  filterSelect.value = exists ? prev : "ALL";
+}
+filterSelect.addEventListener("change", () => {
+  renderTables();
+  recalcSelectedTotals();
+});
+
+/** =========================
+ *  Table rendering
+ *  ========================= */
+function groupOrdersByCustomer(orders) {
+  const map = new Map();
+  for (const o of orders) {
+    if (!map.has(o.customer)) map.set(o.customer, []);
+    map.get(o.customer).push(o);
+  }
+  const result = [];
+  for (const c of state.customers) {
+    if (map.has(c)) result.push([c, map.get(c)]);
+  }
+  for (const [c, arr] of map.entries()) {
+    if (!state.customers.includes(c)) result.push([c, arr]);
+  }
+  return result;
+}
+
+function renderTables() {
+  const mode = filterSelect.value || "ALL";
+  tablesArea.innerHTML = "";
+
+  if (state.orders.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "hint";
+    empty.textContent = "目前沒有訂單。請到輸入頁新增。";
+    tablesArea.appendChild(empty);
+    return;
+  }
+
+  if (mode === "PENDING") {
+    // 未完成總表
+    const pendingOrders = state.orders.filter(o => !o.done);
+    const block = document.createElement("div");
+    block.className = "card";
+    block.style.background = "rgba(14,16,28,.62)";
+    block.style.borderColor = "rgba(104, 122, 170, .18)";
+    block.style.boxShadow = "none";
+
+    block.innerHTML = `
+      <div class="row space">
+        <div>
+          <div style="font-weight:900; font-size:16px;">未完成訂單總表</div>
+          <div class="hint">顯示所有未完成訂單（不分客人）。</div>
+        </div>
+        <div class="chip"><span class="dot"></span> ${pendingOrders.length} 筆未完成</div>
+      </div>
+      <div class="divider"></div>
+    `;
+
+    block.appendChild(buildTable(pendingOrders, { showCustomerCol: true }));
+    tablesArea.appendChild(block);
+
+    if (pendingOrders.length === 0) {
+      const doneAll = document.createElement("div");
+      doneAll.className = "hint";
+      doneAll.textContent = "太棒了！目前沒有未完成訂單。";
+      doneAll.style.marginTop = "10px";
+      block.appendChild(doneAll);
+    }
+    return;
+  }
+
+  // "只看客人"
+  if (mode.startsWith("C:")) {
+    const customer = mode.slice(2);
+    const orders = state.orders.filter(o => o.customer === customer);
+
+    const block = document.createElement("div");
+    block.className = "card";
+    block.style.background = "rgba(14,16,28,.62)";
+    block.style.borderColor = "rgba(104, 122, 170, .18)";
+    block.style.boxShadow = "none";
+
+    block.innerHTML = `
+      <div class="row space">
+        <div>
+          <div style="font-weight:900; font-size:16px;">${escapeHtml(customer)} 的訂單</div>
+        </div>
+        <div class="chip"><span class="dot"></span> ${orders.length} 筆</div>
+      </div>
+      <div class="divider"></div>
+    `;
+    block.appendChild(buildTable(orders, { showCustomerCol: false }));
+    tablesArea.appendChild(block);
+
+    if (orders.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "hint";
+      empty.textContent = "這位客人目前沒有訂單。";
+      empty.style.marginTop = "10px";
+      block.appendChild(empty);
+    }
+    return;
+  }
+
+  // ALL: 依客人分表
+  const grouped = groupOrdersByCustomer(state.orders);
+  if (grouped.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "hint";
+    empty.textContent = "目前沒有訂單。";
+    tablesArea.appendChild(empty);
+    return;
+  }
+
+  for (const [customer, orders] of grouped) {
+    const block = document.createElement("div");
+    block.className = "card";
+    block.style.marginBottom = "12px";
+    block.style.background = "rgba(14,16,28,.62)";
+    block.style.borderColor = "rgba(104, 122, 170, .18)";
+    block.style.boxShadow = "none";
+
+    const pendingCount = orders.filter(o => !o.done).length;
+
+    block.innerHTML = `
+      <div class="row space">
+        <div>
+          <div style="font-weight:900; font-size:16px;">${escapeHtml(customer)}</div>
+          <div class="hint">共 ${orders.length} 筆（未完成 ${pendingCount} 筆）。</div>
+        </div>
+        <div class="row">
+          <div class="chip"><span class="dot"></span> ${orders.length} 筆</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+    `;
+
+    block.appendChild(buildTable(orders, { showCustomerCol: false }));
+    tablesArea.appendChild(block);
+  }
+}
+
+function buildTable(orders, { showCustomerCol }) {
+  const wrap = document.createElement("div");
+  wrap.className = "tableWrap";
+
+  const table = document.createElement("table");
+
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>勾選</th>
+        ${showCustomerCol ? "<th>客人</th>" : ""}
+        <th>萌粒</th>
+        <th>萌粒數量</th>
+        <th>萌粒價格</th>
+        <th>萌粒圖片</th>
+        <th>筆</th>
+        <th>筆數量</th>
+        <th>筆價格</th>
+        <th>筆圖片</th>
+        <th>備註</th>
+        <th>完成</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  `;
+
+  const tbody = table.querySelector("tbody");
+
+  for (const o of orders) {
+    const isEditing = editingIds.has(o.id);
+    const tr = document.createElement("tr");
+
+    // 勾選（可直接勾，這個不算編輯內容）
+    tr.appendChild(cellSelect(o));
+
+    if (showCustomerCol) {
+      const tdCust = document.createElement("td");
+      tdCust.className = "nameCell";
+      tdCust.textContent = o.customer;
+      tr.appendChild(tdCust);
+    }
+
+    // 內容欄位：非編輯狀態顯示文字；編輯狀態顯示 input
+    tr.appendChild(cellTextOrInput(o, "moName", isEditing, { placeholder: "萌粒名稱", type:"text" }));
+    tr.appendChild(cellTextOrInput(o, "moQty", isEditing, { placeholder: "0", type:"number", small:true }));
+    tr.appendChild(cellTextOrInput(o, "moPrice", isEditing, { placeholder: "0", type:"number", small:true, affectsSum:true }));
+
+    tr.appendChild(cellImage(o, "moImg", isEditing));
+
+    tr.appendChild(cellTextOrInput(o, "penName", isEditing, { placeholder: "筆名稱", type:"text" }));
+    tr.appendChild(cellTextOrInput(o, "penQty", isEditing, { placeholder: "0", type:"number", small:true }));
+    tr.appendChild(cellTextOrInput(o, "penPrice", isEditing, { placeholder: "0", type:"number", small:true, affectsSum:true }));
+
+    tr.appendChild(cellImage(o, "penImg", isEditing));
+
+    tr.appendChild(cellNote(o, isEditing));
+
+    tr.appendChild(cellDone(o, isEditing));
+
+    tr.appendChild(cellActions(o, isEditing));
+
+    tbody.appendChild(tr);
+  }
+
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function cellSelect(o) {
+  const td = document.createElement("td");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = !!o.selected;
+  cb.addEventListener("change", () => {
+    updateOrder(o.id, { selected: cb.checked });
+    recalcSelectedTotals();
+  });
+  td.appendChild(cb);
+  return td;
+}
+
+function cellTextOrInput(o, key, isEditing, { placeholder, type, small, affectsSum }) {
+  const td = document.createElement("td");
+
+  if (!isEditing) {
+    const div = document.createElement("div");
+    div.className = "cellText" + ((o[key] ? "" : " muted"));
+    div.textContent = (o[key] && String(o[key]).trim() !== "") ? String(o[key]) : "—";
+    td.appendChild(div);
+    return td;
+  }
+
+  const input = document.createElement("input");
+  input.className = "cellInput" + (small ? " small" : "");
+  input.type = type || "text";
+  if (input.type === "number") {
+    input.inputMode = "decimal";
+    input.min = "0";
+    input.step = "1";
+  }
+  input.placeholder = placeholder || "";
+  input.value = o[key] ?? "";
+
+  input.addEventListener("input", () => {
+    const v = (input.type === "number")
+      ? (input.value === "" ? "" : String(input.value))
+      : input.value;
+
+    updateOrder(o.id, { [key]: v });
+    if (affectsSum) recalcSelectedTotals();
+  });
+
+  td.appendChild(input);
+  return td;
+}
+
+function cellNote(o, isEditing) {
+  const td = document.createElement("td");
+
+  if (!isEditing) {
+    const div = document.createElement("div");
+    div.className = "cellText" + ((o.note ? "" : " muted"));
+    div.textContent = (o.note && o.note.trim() !== "") ? o.note : "—";
+    td.appendChild(div);
+    return td;
+  }
+
+  const ta = document.createElement("textarea");
+  ta.className = "cellInput";
+  ta.placeholder = "備註…";
+  ta.value = o.note ?? "";
+  ta.addEventListener("input", () => {
+    updateOrder(o.id, { note: ta.value });
+  });
+  td.appendChild(ta);
+  return td;
+}
+
+function cellImage(o, key, isEditing) {
+  const td = document.createElement("td");
+
+  if (!isEditing) {
+    if (o[key]) {
+      const img = document.createElement("img");
+      img.className = "imgThumb";
+      img.src = o[key];
+      img.alt = "圖片";
+      td.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "imgEmpty";
+      ph.textContent = "無圖";
+      td.appendChild(ph);
+    }
+    return td;
+  }
+
+  // editing: show thumb + file input (不提供「移除圖片」按鈕，因你說移除是刪整筆訂單)
+  const box = document.createElement("div");
+  box.className = "actions";
+
+  if (o[key]) {
+    const img = document.createElement("img");
+    img.className = "imgThumb";
+    img.src = o[key];
+    img.alt = "圖片";
+    box.appendChild(img);
+  } else {
+    const ph = document.createElement("div");
+    ph.className = "imgEmpty";
+    ph.textContent = "無圖";
+    box.appendChild(ph);
+  }
+
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = "image/*";
+  file.className = "cellInput";
+  file.style.maxWidth = "190px";
+  file.addEventListener("change", async () => {
+    const f = file.files?.[0];
+    const url = f ? await fileToDataURL(f) : "";
+    updateOrder(o.id, { [key]: url });
+    // 重新 render 讓縮圖更新
+    renderTables();
+    toast("已更新圖片");
+  });
+
+  box.appendChild(file);
+  td.appendChild(box);
+  return td;
+}
+
+function cellDone(o, isEditing) {
+  const td = document.createElement("td");
+
+  // ✅ 改：完成可直接勾，不需要編輯
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = !!o.done;
+  cb.disabled = false;
+
+  cb.addEventListener("change", () => {
+    updateOrder(o.id, { done: cb.checked });
+
+    // ✅ done 變動要立即保存（避免重開狀態跑掉）
+    saveState();
+
+    // 若正在看未完成總表，勾完成後該列會消失
+    renderTables();
+    toast("已更新完成狀態");
+  });
+
+  td.appendChild(cb);
+
+  const mini = document.createElement("div");
+  mini.className = "mini";
+  mini.textContent = o.done ? "已完成" : "未完成";
+  td.appendChild(mini);
+
+  return td;
+}
+
+
+function cellActions(o, isEditing) {
+  const td = document.createElement("td");
+  const wrap = document.createElement("div");
+  wrap.className = "actions";
+
+  if (!isEditing) {
+    const btnEdit = document.createElement("button");
+    btnEdit.className = "smallBtn";
+    btnEdit.textContent = "編輯";
+    btnEdit.addEventListener("click", () => {
+      editingIds.add(o.id);
+      renderTables();
+    });
+
+    const btnDel = document.createElement("button");
+    btnDel.className = "smallBtn danger";
+    btnDel.textContent = "刪除";
+    btnDel.addEventListener("click", () => {
+      if (!confirm(`確定刪除這筆訂單？（客人：${o.customer}）`)) return;
+      state.orders = state.orders.filter(x => x.id !== o.id);
+      editingIds.delete(o.id);
+      saveState();
+      renderTables();
+      recalcSelectedTotals();
+      toast("已刪除訂單");
+    });
+
+    wrap.appendChild(btnEdit);
+    wrap.appendChild(btnDel);
+  } else {
+    const btnSave = document.createElement("button");
+    btnSave.className = "smallBtn ok";
+    btnSave.textContent = "儲存";
+    btnSave.addEventListener("click", () => {
+      // 其實 input 已經即時寫入 state；這裡主要是退出編輯
+      saveState();
+      editingIds.delete(o.id);
+      renderTables();
+      recalcSelectedTotals();
+      toast("已儲存");
+    });
+
+    const btnCancel = document.createElement("button");
+    btnCancel.className = "smallBtn ghost";
+    btnCancel.textContent = "取消";
+    btnCancel.addEventListener("click", () => {
+      // 取消：從 storage 重新載入，回復到最後一次儲存的狀態
+      state = loadState();
+      editingIds.delete(o.id);
+      // 重新渲染（也重整 customer 下拉）
+      refreshCustomerDropdown();
+      renderFilterOptions();
+      renderTables();
+      recalcSelectedTotals();
+      toast("已取消（已回復到上次儲存）");
+    });
+
+    const btnDel = document.createElement("button");
+    btnDel.className = "smallBtn danger";
+    btnDel.textContent = "刪除";
+    btnDel.addEventListener("click", () => {
+      if (!confirm(`確定刪除這筆訂單？（客人：${o.customer}）`)) return;
+      state.orders = state.orders.filter(x => x.id !== o.id);
+      editingIds.delete(o.id);
+      saveState();
+      renderTables();
+      recalcSelectedTotals();
+      toast("已刪除訂單");
+    });
+
+    wrap.appendChild(btnSave);
+    wrap.appendChild(btnCancel);
+    wrap.appendChild(btnDel);
+  }
+
+  td.appendChild(wrap);
+  return td;
+}
+
+function updateOrder(orderId, patch) {
+  const idx = state.orders.findIndex(o => o.id === orderId);
+  if (idx < 0) return;
+  state.orders[idx] = { ...state.orders[idx], ...patch };
+  // 不在每次 input 都 save，讓「取消」有意義
+  // 但：勾選加總/勾選列需要立即保存，避免重開不見
+  // 這裡採折衷：只要 patch 包含 selected，就立即保存
+  if ("selected" in patch) saveState();
+}
+
+/** =========================
+ *  Selected totals
+ *  ========================= */
+function recalcSelectedTotals() {
+  let mo = 0, pen = 0, moC = 0, penC = 0;
+  for (const o of state.orders) {
+    if (!o.selected) continue;
+    const m = numOrZero(o.moPrice);
+    const p = numOrZero(o.penPrice);
+    mo += m; pen += p;
+    if (m) moC++;
+    if (p) penC++;
+  }
+  sumMo.textContent = money(mo);
+  sumPen.textContent = money(pen);
+  sumMoCount.textContent = moC ? `（${moC} 筆有填價）` : "";
+  sumPenCount.textContent = penC ? `（${penC} 筆有填價）` : "";
+}
+
+/** =========================
+ *  Export CSV
+ *  ========================= */
+btnExportCsv.addEventListener("click", () => {
+  if (state.orders.length === 0) return toast("目前沒有資料可匯出");
+
+  const headers = [
+    "customer",
+    "moName","moQty","moPrice",
+    "penName","penQty","penPrice",
+    "note",
+    "done",
+    "selected",
+    "createdAt"
+  ];
+  const rows = [headers];
+
+  for (const o of [...state.orders].reverse()) {
+    rows.push([
+      o.customer || "",
+      o.moName || "",
+      o.moQty || "",
+      o.moPrice || "",
+      o.penName || "",
+      o.penQty || "",
+      o.penPrice || "",
+      o.note || "",
+      o.done ? "1" : "0",
+      o.selected ? "1" : "0",
+      o.createdAt || ""
+    ]);
+  }
+
+  const csv = rows.map(r => r.map(csvEscape).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `訂單匯出_${nowYMD()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  toast("已匯出 CSV");
+});
+function csvEscape(v) {
+  const s = String(v ?? "");
+  if (/[",\n]/.test(s)) return `"${s.replaceAll('"', '""')}"`;
+  return s;
+}
+
+/** =========================
+ *  Export / Import JSON (Backup)
+ *  ========================= */
+ btnExportJson.addEventListener("click", () => {
+  // 先把目前 state 存一份乾淨的備份（也包含客人名單）
+  const payload = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    state
+  };
+
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `訂單備份_${nowYMD()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  toast("已匯出 JSON 備份");
+});
+
+btnImportJson.addEventListener("click", async () => {
+  // 用檔案選擇器讀 JSON
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "application/json,.json";
+  input.click();
+
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const obj = JSON.parse(text);
+
+      // 支援兩種格式：
+      // 1) 我們匯出的：{ version, exportedAt, state }
+      // 2) 直接就是 state：{ customers:[], orders:[] }
+      const incoming = obj?.state && obj.state.customers && obj.state.orders
+        ? obj.state
+        : obj;
+
+      if (!incoming || !Array.isArray(incoming.customers) || !Array.isArray(incoming.orders)) {
+        toast("⚠️ JSON 格式不正確（找不到 customers / orders）");
+        return;
+      }
+
+      // 做一層欄位補齊（沿用你 loadState 的邏輯）
+      const fixed = {
+        customers: incoming.customers,
+        orders: incoming.orders.map(o => ({
+          id: o.id || uid(),
+          customer: o.customer || "江江",
+          moName: o.moName ?? "",
+          moQty: o.moQty ?? "",
+          moPrice: o.moPrice ?? "",
+          penName: o.penName ?? "",
+          penQty: o.penQty ?? "",
+          penPrice: o.penPrice ?? "",
+          moImg: o.moImg ?? "",
+          penImg: o.penImg ?? "",
+          note: o.note ?? "",
+          done: !!o.done,
+          selected: !!o.selected,
+          createdAt: o.createdAt || new Date().toISOString()
+        }))
+      };
+
+      // 確保預設客人存在
+      if (!fixed.customers.includes("江江")) fixed.customers.unshift("江江");
+
+      // 套用、存檔、刷新 UI
+      state = fixed;
+      editingIds.clear();
+      saveState();
+
+      refreshCustomerDropdown();
+      renderFilterOptions();
+      renderTables();
+      recalcSelectedTotals();
+
+      toast("✅ 已匯入 JSON 並還原資料");
+    } catch (e) {
+      console.error(e);
+      toast("⚠️ 匯入失敗：JSON 解析錯誤或內容不合法");
+    }
+  }, { once: true });
+});
+
+/** =========================
+ *  Reset all
+ *  ========================= */
+btnResetAll.addEventListener("click", () => {
+  if (!confirm("確定要清空全部資料？（客人名單＋所有訂單都會刪除）")) return;
+  state = clone(defaultState);
+  editingIds.clear();
+  saveState();
+  refreshCustomerDropdown();
+  renderFilterOptions();
+  clearForm();
+  renderTables();
+  recalcSelectedTotals();
+  toast("已清空全部資料");
+});
+
+/** =========================
+ *  A2HS
+ *  ========================= */
+function openA2HSModal(){ modalBackdrop.classList.remove("hidden"); }
+function closeA2HSModal(){ modalBackdrop.classList.add("hidden"); }
+btnA2HS.addEventListener("click", openA2HSModal);
+btnA2HS2.addEventListener("click", openA2HSModal);
+btnCloseModal.addEventListener("click", closeA2HSModal);
+modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeA2HSModal(); });
+btnHideNudge.addEventListener("click", () => {
+  a2hsNudge.classList.add("hidden");
+  try { localStorage.setItem("a2hs_nudge_hidden", "1"); } catch {}
+});
+
+/** =========================
+ *  Boot
+ *  ========================= */
+(function boot(){
+  updateStatusPill();
+  refreshCustomerDropdown();
+  renderFilterOptions();
+
+  const hide = (() => {
+    try { return localStorage.getItem("a2hs_nudge_hidden") === "1"; } catch { return false; }
+  })();
+  if (!hide && isIOS() && isSafari() && !isStandalone()) {
+    a2hsNudge.classList.remove("hidden");
+  }
+
+  // default page: if has orders, go table; else entry
+  if (state.orders.length > 0) showTable();
+  else showEntry();
+})();
+</script>
+</body>
+</html>
